@@ -1,0 +1,51 @@
+services:
+  # 1. Relational Database (Microsoft SQL Server)
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sandbox_mssql
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}
+      - MSSQL_PID=Developer
+    volumes:
+      - mssql_storage:/var/opt/mssql
+
+  # 2. Local AI Engine (Ollama)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sandbox_ollama
+    ports:
+      - "11434:11434" # Ollama API endpoint
+    volumes:
+      - ollama_storage:/root/.ollama
+    environment:
+      - OLLAMA_MAX_LOADED_MODELS=2
+      - OLLAMA_KEEP_ALIVE=24h
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 3. Automation Sidecar (Pulls the embedding and extraction models on startup)
+  ollama-model-loader:
+    image: curlimages/curl:latest
+    container_name: sandbox_ollama_loader
+    depends_on:
+      ollama:
+        condition: service_healthy
+    entrypoint: >
+      sh -c "
+      echo 'Awaiting connection to Ollama container...';
+      curl -fsS -X POST http://ollama:11434/api/pull -d '{\"name\": \"mxbai-embed-large\"}';
+      echo 'mxbai-embed-large model pulled successfully!';
+      curl -fsS -X POST http://ollama:11434/api/pull -d '{\"name\": \"qwen2.5:1.5b\"}';
+      echo 'qwen2.5:1.5b model pulled successfully!';
+      "
+
+volumes:
+  ollama_storage: {}
+  mssql_storage: {}

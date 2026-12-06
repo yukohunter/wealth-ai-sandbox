@@ -1,0 +1,11 @@
+* text=auto
+
+# Keep Windows project/solution files CRLF
+*.sln text eol=crlf
+*.csproj text eol=crlf
+
+# Keep shell scripts and Docker files LF for Linux containers
+*.sh text eol=lf
+Dockerfile* text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

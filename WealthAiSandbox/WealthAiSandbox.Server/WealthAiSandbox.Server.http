@@ -1,0 +1,29 @@
+@WealthAiSandbox.Server_HostAddress = http://localhost:5087
+
+### 1. Search Assignments (No filters - tests default null/empty filter)
+GET {{WealthAiSandbox.Server_HostAddress}}/api/assignments/search
+Accept: application/json
+
+### 2. Search Assignments (With AssignmentFilter query parameters)
+GET {{WealthAiSandbox.Server_HostAddress}}/api/assignments/search?custodian=Schwab&program=wealth
+Accept: application/json
+
+### 3. Route User Intent (Navigation)
+POST {{WealthAiSandbox.Server_HostAddress}}/api/intentrouter/route
+Content-Type: application/json
+Accept: application/json
+
+{
+  "freeText": "How to fix assignment errors"
+}
+
+### 4. Route User Intent (Filter Extraction)
+POST {{WealthAiSandbox.Server_HostAddress}}/api/intentrouter/route
+Content-Type: application/json
+Accept: application/json
+
+{
+  "freeText": "Custodian Fidelity with errored status"
+}
+
+###

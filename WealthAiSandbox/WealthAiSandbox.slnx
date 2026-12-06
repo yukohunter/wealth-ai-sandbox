@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="wealthaisandbox.client/wealthaisandbox.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="WealthAiSandbox.Server/WealthAiSandbox.Server.csproj" />
+  <Project Path="WealthAiSandbox.Tests/WealthAiSandbox.Tests.csproj" Id="a506a871-70af-4045-9a05-e5bdad03cc6e" />
+</Solution>

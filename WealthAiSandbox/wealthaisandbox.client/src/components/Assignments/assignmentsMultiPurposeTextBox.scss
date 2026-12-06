@@ -1,0 +1,192 @@
+@use '../../styles/variables' as *;
+
+$wrapper-max-width: 850px;
+$img-path: '../../assets/icons';
+$mic-icon-name: 'microphone-342.svg';
+$text-box-height: 60px;
+$mobile-max-width: 768px;
+$pulse-ring-animation: pulse-ring 1.5s infinite;
+
+.outer-textarea {
+    color: $text-primary;
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .div-error {
+        color: $error-color;
+        margin: 2px 0 0;
+    }
+
+    .sample-prompts {
+        margin: 20px 0 0;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        gap: 8px;
+
+        .prompt-badge {
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: $btn-bg;
+            color: $text-primary;
+            border: 1px solid $border-color;
+            cursor: pointer;
+
+            &:hover {
+                background-color: $row-hover;
+            }
+
+            &:focus-visible {
+                outline: 1px solid $text-primary;
+            }
+        }
+
+        @media (max-width: $mobile-max-width) {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+
+    .textarea-wrapper {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        max-width: $wrapper-max-width;
+        margin: 10px auto;
+
+        .loading {
+            --pulse-rgb: 200, 200, 200;
+            width: 30px;
+            height: 30px;
+            margin: 0 10px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            transform: scale(1.1);
+            animation: $pulse-ring-animation;
+        }
+
+        .mic-img {
+            width: 30px;
+            height: 30px;
+            margin-right: 10px;
+            background-image: url('#{$img-path}/#{$mic-icon-name}');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 85%; // Gives the icon breathing room inside the circular ring
+            background-color: $mic-bg;
+            cursor: pointer;
+            border: none;
+            border-radius: 50%;
+
+            &.listening {
+                --pulse-rgb: 255, 75, 75;
+                filter: drop-shadow(0 0 6px #ff4b4b);
+                transform: scale(1.1);
+                animation: $pulse-ring-animation;
+            }
+
+            &:focus-visible {
+                outline: 1px solid $focus-ring-color;
+            }
+        }
+
+        .input-container {
+            position: relative;
+            flex: 1;
+            min-width: 0; // Prevents flex-item overflow when content expands
+            display: flex;
+
+            > :focus-visible {
+                outline: 1px solid $text-primary;
+            }
+
+            .custom-textarea {
+                width: 100%;
+                font-size: 16px;
+                resize: none;
+                overflow-y: auto;
+                scrollbar-width: none;
+                field-sizing: content;
+                min-height: $text-box-height;
+                max-height: 200px;
+                line-height: 1.2;
+                padding: 10px 32px 10px 10px;
+                background-color: $bg-surface;
+                color: $text-primary;
+                border: 1px solid $border-color;
+                border-radius: 3px;
+            }
+
+            .clear-btn {
+                position: absolute;
+                top: 50%;
+                right: 4px;
+                transform: translateY(-50%);
+                background: transparent;
+                border: none;
+                border-radius: 3px;
+                font-size: 20px;
+                line-height: 1;
+                color: $text-secondary;
+                cursor: pointer;
+                padding: 4px 8px 6px;
+
+                &:hover {
+                    color: $text-primary;
+                }
+            }
+        }
+
+        .go-btn {
+            flex-shrink: 0;
+            padding: 10px 16px;
+            cursor: pointer;
+            height: $text-box-height;
+            background-color: $bg-subtle;
+            color: $text-primary;
+            border: 1px solid $border-color;
+            border-radius: 3px;
+            margin-left: 1px;
+
+            &:hover:not(:disabled) {
+                background-color: $row-hover;
+            }
+
+            &:focus-visible {
+                outline: 1px solid $text-primary;
+            }
+
+            @media (max-width: $mobile-max-width) {
+                height: 40px;
+                padding: 5px 8px;
+                margin-left: 15px;
+            }
+        }
+    }
+}
+
+@keyframes pulse-ring {
+    0% {
+        box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), 0.7);
+        border-radius: 50%;
+    }
+
+    70% {
+        box-shadow: 0 0 0 5px rgba(var(--pulse-rgb), 0);
+        border-radius: 50%;
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), 0);
+        border-radius: 50%;
+    }
+}
