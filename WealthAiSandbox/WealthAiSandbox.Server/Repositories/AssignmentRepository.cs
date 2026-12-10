@@ -30,11 +30,11 @@ namespace WealthAiSandbox.Server.Repositories
                 LEFT JOIN dbo.Strategies strat ON a.StrategyId = strat.Id
                 LEFT JOIN dbo.MonitorStatuses ms ON a.MonitorStatusId = ms.Id
                 OUTER APPLY (
-                   SELECT 
-                      CASE 
-                         WHEN COUNT(DISTINCT sub_c.Id) = 1 THEN MAX(sub_c.Name)
-                         WHEN COUNT(DISTINCT sub_c.Id) > 1 THEN 'Multiple'
-                         ELSE ''
+                   SELECT
+                      CASE
+                         WHEN MIN(sub_c.Id) IS NULL THEN ''
+                         WHEN MIN(sub_c.Id) = MAX(sub_c.Id) THEN MAX(sub_c.Name)
+                         ELSE 'Multiple'
                       END AS CustodianName
                    FROM dbo.PortfolioAccounts pa
                    INNER JOIN dbo.Accounts sub_acc ON pa.AccountId = sub_acc.Id
