@@ -8,7 +8,7 @@ Built with **ASP.NET Core**, **Dapper**, **SQL Server**, **Ollama** (running loc
 ## Key Features
 
 - **Two-Stage Hybrid Intent Router:**
-  Combines deterministic keyword fast-paths with SIMD-accelerated cosine similarity (`TensorPrimitives.CosineSimilarity`) against SQL-stored `VARBINARY` embeddings (`mxbai-embed-large`).
+  Combines deterministic keyword fast-paths with SIMD-accelerated dot-product similarity (TensorPrimitives.Dot) over pre-normalized, SQL-stored VARBINARY embeddings (mxbai-embed-large), eliminating redundant magnitude calculations during search.
   Classifies whether a user wants to **filter data** or **navigate to a workspace**, routing low-confidence or unrelated queries to a safe fallback page.
 - **Structured Filter Extraction via Local LLM:**
   Uses `qwen2.5:1.5b` with Ollama's native JSON mode (`Format = "json"`), deterministic temperature (`0.0`), and bounded context windows (`NumCtx = 1024`).

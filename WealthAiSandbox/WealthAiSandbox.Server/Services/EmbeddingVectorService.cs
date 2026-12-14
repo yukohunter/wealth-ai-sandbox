@@ -9,7 +9,7 @@ using WealthAiSandbox.Server.Models.IntentRouting;
 
 namespace WealthAiSandbox.Server.Services
 {
-    public class EmbeddingVectorService(IHttpClientFactory httpClientFactory,
+    public partial class EmbeddingVectorService(IHttpClientFactory httpClientFactory,
         IEmbeddingVectorRepository embeddingVectorRepository,
         IMemoryCache memoryCache,
         ILogger<EmbeddingVectorService> logger) : IEmbeddingVectorService
@@ -43,10 +43,13 @@ namespace WealthAiSandbox.Server.Services
 
             for (int i = 0; i < requestItemList.Count; i++)
             {
+                float[] embedding = response.Embeddings[i];
+                NormalizeInPlace(embedding);
+
                 var item = new VectorRetrievalResultItem
                 {
                     Id = requestItemList[i].Id,
-                    VectorBinary = ConvertFloatArrayToBytes(response.Embeddings[i])
+                    VectorBinary = ConvertFloatArrayToBytes(embedding)
                 };
                 results.Add(item);
             }
@@ -63,7 +66,9 @@ namespace WealthAiSandbox.Server.Services
                 return null;
             }
 
-            return response.Embeddings[0];
+            float[] embedding = response.Embeddings[0];
+            NormalizeInPlace(embedding);
+            return embedding;
         }
 
         private async Task<EmbedResponse?> CallApiForEmbeddingAsync(List<string> input, CancellationToken cancellationToken)
@@ -101,14 +106,14 @@ namespace WealthAiSandbox.Server.Services
                 }
 
                 ReadOnlySpan<float> itemSpan = CastBytesToFloatSpan(item.VectorBinary);
-                float score = TensorPrimitives.CosineSimilarity(userSpan, itemSpan);
+                float score = TensorPrimitives.Dot(userSpan, itemSpan);
 
                 if (score > highestScore)
                 {
                     highestScore = score;
                     bestMatch = item;
                 }
-                logger.LogDebug("score: {score}, text: {text}, url: {targetUrl}", score, item.Text, item.TargetUrl);
+                LogSimilarityScore(logger, score, item.Text, item.TargetUrl);
             }
 
             return bestMatch;
@@ -169,5 +174,17 @@ namespace WealthAiSandbox.Server.Services
         {
             return MemoryMarshal.Cast<byte, float>(byteArr.AsSpan());
         }
+
+        private static void NormalizeInPlace(Span<float> vector)
+        {
+            float norm = TensorPrimitives.Norm(vector);
+            if (norm > 0f)
+            {
+                TensorPrimitives.Divide(vector, norm, vector);
+            }
+        }
+
+        [LoggerMessage(Level = LogLevel.Debug, Message = "score: {Score}, text: {Text}, url: {TargetUrl}")]
+        private static partial void LogSimilarityScore(ILogger logger, float score, string? text, string? targetUrl);
     }
 }

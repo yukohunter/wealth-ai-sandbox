@@ -1,6 +1,9 @@
 ﻿using OllamaSharp;
 using OllamaSharp.Models;
 using OllamaSharp.Models.Chat;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Schema;
 using WealthAiSandbox.Server.Interfaces.Services;
 using WealthAiSandbox.Server.Models.Assignments;
 
@@ -16,7 +19,7 @@ namespace WealthAiSandbox.Server.Services
            You are an AI assistant that extracts search and filter parameters from free-text user requests.
            Analyze the user input and extract values for these specific keys: "custodian", "type", "program", "strategy", "accountName", "portfolioName", and "monitorStatus".
            If a parameter is not mentioned, set its value to null.
-           If the user just mentioned status, map it as monitorStatus.
+           If the user just mentioned status, map it to monitorStatus.
            If the user mentioned error status, set the monitorStatus value to "errored".
            If the user mentioned XXX portfolio, set the portfolioName value only to that, not the accountName, nor the program.
            If the user mentioned XXX strategy, set the strategy value only to that, not the portfolioName, nor the program.
@@ -26,8 +29,12 @@ namespace WealthAiSandbox.Server.Services
            Example: 'custodian schwab with strategy Test' -> { "custodian": "Schwab", "strategy": "Test" }
            Example: 'error status' -> { "monitorStatus": "errored" }
            Example: 'tax-advantage program' -> { "program": "tax advantage" }
-           Return ONLY the JSON object, nothing else.
         """;
+
+        private static readonly JsonNode FilterSchema = JsonSchemaExporter.GetJsonSchemaAsNode(
+           JsonSerializerOptions.Web,
+           typeof(AssignmentFilter)
+        );
 
         public async Task<AssignmentFilter> GetAssignmentFilterByFreeTextAsync(string freeText,
             CancellationToken cancellationToken = default)
@@ -41,7 +48,7 @@ namespace WealthAiSandbox.Server.Services
                     new Message{ Role = ChatRole.System, Content = SystemPrompt },
                     new Message{ Role = ChatRole.User, Content = freeText }
                 ],
-                Format = "json",
+                Format = FilterSchema,
                 Stream = false,
                 Options = new RequestOptions
                 {
